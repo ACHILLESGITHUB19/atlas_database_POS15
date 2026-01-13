@@ -56,6 +56,8 @@ app.get('/', (req, res) => {
   res.redirect('/login');
 });
 
+app.get('/settings/')
+
 app.post("/register", async (req, res) => {
   try {
     const { user, pass, role } = req.body;
@@ -519,6 +521,17 @@ app.get("/admindashboard", verifyToken, async (req, res) => {
   }
 });
 
+app.get("/admindashboard/Inventory", (req, res) => {
+    res.render("Inventory");
+});
+
+app.get("/admindashboard/addstaff",(req, res)=>{
+  res.render("addstaff");
+});
+
+app.get("/admindashboard/settings", (req, res) => {
+  res.render("settings");
+});
 app.get("/staffdashboard", verifyToken, async (req, res, next) => {
   try {
     if (req.user.role !== "staff") return res.redirect("/admindashboard");

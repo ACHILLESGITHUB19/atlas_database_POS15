@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/admin.css">
+<title>Admin Dashboard</title>
+<style>
+/* Basic styles for inventory section */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* Sidebar Styles */
+.sidebar {
+  width: 250px;
+  background: #2c3e50;
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  color: white;
+  margin: 20px 0;
+  font-size: 1.5rem;
+}
+
+.dashboard-menu {
+  list-style: none;
+  padding: 0;
+  flex-grow: 1;
+}
+
+.dashboard-menu li {
+  margin-bottom: 10px;
+}
+
+.dashboard-menu a {
+  color: #ecf0f1;
+  text-decoration: none;
+  display: block;
+  padding: 12px;
+  border-radius: 5px;
+  transition: background 0.3s;
+}
+
+.dashboard-menu a:hover,
+.dashboard-menu a.active {
+  background: #3498db;
+}
+
+.dashboard-menu i {
+  margin-right: 10px;
+  width: 20px;
+}
+
+.search-section {
+  margin-bottom: 20px;
+}
+
+.search {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  background: #34495e;
+  color: white;
+}
+
+.search::placeholder {
+  color: #bdc3c7;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #34495e;
+  font-size: 0.8rem;
+  color: #bdc3c7;
+  text-align: center;
+}
+
+/* Main Content Styles */
+.main-content {
+  flex-grow: 1;
+  padding: 20px;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.section-content {
+  display: none;
+}
+
+.section-content.active-section {
+  display: block;
+}
+
+/* Simple Form Styles */
+.simple-form-container {
+  width: 100%;
+  max-width: 350px;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.form-header h2 {
+  color: #2c3e50;
+  margin: 0 0 5px 0;
+  font-size: 1.5rem;
+}
+
+.form-header p {
+  color: #7f8c8d;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+.input-group input,
+.input-group select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: border 0.3s;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: #3498db;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 10px;
+}
+
+.submit-btn:hover {
+  background: #2980b9;
+}
+
+.form-footer {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+  color: #7f8c8d;
+  font-size: 13px;
+}
+
+.form-footer a {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.form-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-container {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    padding: 10px;
+  }
+  
+  .dashboard-menu {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+  }
+  
+  .dashboard-menu li {
+    margin-bottom: 0;
+  }
+  
+  .dashboard-menu a {
+    white-space: nowrap;
+    padding: 8px 12px;
+  }
+  
+  .simple-form-container {
+    padding: 20px;
+    margin: 20px;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" id="menuSearch" placeholder="Search menu items..." onkeyup="debounceSearch(this.value)">
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="/admindashboard/Inventory" onclick="showSection('inventory')">Inventory</a></li>
+        <li><a href=""><i class="fas fa-chart-bar"></i> Sales Reports</a></li>
+        <li><a href="#"><i class="fas fa-history"></i> Order History</a></li>
+        <li><a href="/admindashboard/addstaff"><i class="fas fa-users"></i>Add Staff</a></li>
+        <li><a href="#"><i class="fas fa-utensils"></i> Menu Management</a></li>
+        <li><a href="/admindashboard/settings"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Main Content Area - Simple Form -->
+    <div class="main-content">
+      <div class="simple-form-container">
+        <div class="form-header">
+          <h2>Register</h2>
+          <p>Create a new staff account</p>
+        </div>
+        
+        <form action="/register" method="post">
+          <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="user" required>
+          </div>
+          
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="pass" required>
+          </div>
+          
+          <div class="input-group">
+            <label for="role">Role</label>
+            <select name="role" id="role" required>
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          
+          <button type="submit" class="submit-btn">Register</button>
+        </form>
+        
+        <div class="form-footer">
+          <p>Already have an account? <a href="/login">Login here</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Simple form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  
+  if (!username || !password) {
+    e.preventDefault();
+    alert('Please fill in all required fields');
+    return;
+  }
+  
+  if (password.length < 6) {
+    e.preventDefault();
+    alert('Password must be at least 6 characters long');
+    return;
+  }
+});
+
+function showSection(sectionId) {  
+    document.querySelectorAll('.section-content').forEach(section => {
+    section.classList.remove('active-section');
+  });
+  
+  document.getElementById(sectionId + 'Section').classList.add('active-section');
+  
+  document.querySelectorAll('.dashboard-menu a').forEach(item => {
+    item.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

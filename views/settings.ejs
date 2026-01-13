@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/admin.css">
+<title>Admin Dashboard</title>
+<style>
+/* Basic styles for dashboard */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* NAVBAR Styles */
+.navbar {
+  display: none; /* Hide navbar since it's not in the original sidebar version */
+}
+
+/* Sidebar Styles */
+.sidebar {
+  width: 250px;
+  background: #2c3e50;
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  color: white;
+  margin: 20px 0;
+  font-size: 1.5rem;
+}
+
+.dashboard-menu {
+  list-style: none;
+  padding: 0;
+  flex-grow: 1;
+}
+
+.dashboard-menu li {
+  margin-bottom: 10px;
+}
+
+.dashboard-menu a {
+  color: #ecf0f1;
+  text-decoration: none;
+  display: block;
+  padding: 12px;
+  border-radius: 5px;
+  transition: background 0.3s;
+}
+
+.dashboard-menu a:hover,
+.dashboard-menu a.active {
+  background: #3498db;
+}
+
+.dashboard-menu i {
+  margin-right: 10px;
+  width: 20px;
+}
+
+.search-section {
+  margin-bottom: 20px;
+}
+
+.search {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  background: #34495e;
+  color: white;
+}
+
+.search::placeholder {
+  color: #bdc3c7;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #34495e;
+  font-size: 0.8rem;
+  color: #bdc3c7;
+  text-align: center;
+}
+
+/* Main Content Styles */
+.main-content {
+  flex-grow: 1;
+  padding: 40px;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.section-content {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.section-content.active-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Blank Box Styles */
+.blank-box-container {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.blank-box {
+  width: 100%;
+  height: 400px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #ddd;
+}
+
+.blank-content {
+  text-align: center;
+  color: #7f8c8d;
+}
+
+.blank-content i {
+  font-size: 48px;
+  margin-bottom: 15px;
+  color: #bdc3c7;
+}
+
+.blank-content h3 {
+  font-size: 1.5rem;
+  margin: 0 0 10px 0;
+  color: #34495e;
+}
+
+.blank-content p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Placeholder Grid */
+.placeholder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.placeholder-card {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  text-align: center;
+  border: 1px solid #eee;
+}
+
+.placeholder-card i {
+  font-size: 32px;
+  margin-bottom: 15px;
+  color: #3498db;
+}
+
+.placeholder-card h4 {
+  margin: 0 0 10px 0;
+  color: #2c3e50;
+}
+
+.placeholder-card p {
+  margin: 0;
+  color: #7f8c8d;
+  font-size: 0.85rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-container {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    padding: 10px;
+  }
+  
+  .dashboard-menu {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+  }
+  
+  .dashboard-menu li {
+    margin-bottom: 0;
+  }
+  
+  .dashboard-menu a {
+    white-space: nowrap;
+    padding: 8px 12px;
+  }
+  
+  .main-content {
+    padding: 20px;
+  }
+  
+  .placeholder-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .blank-box {
+    height: 300px;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" id="menuSearch" placeholder="Search menu items..." onkeyup="debounceSearch(this.value)">
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="/admindashboard/Inventory"><i class="fas fa-box"></i> Inventory</a></li>
+        <li><a href=""><i class="fas fa-chart-bar"></i> Sales Reports</a></li>
+        <li><a href=""><i class="fas fa-history"></i> Order History</a></li>
+        <li><a href="/admindashboard/addstaff"><i class="fas fa-users"></i>Add staff</a></li>
+        <li><a href=""><i class="fas fa-utensils"></i> Menu Management</a></li>
+        <li><a href="/admindashboard/settings"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Main Content Area - Blank Box -->
+    <div class="main-content">
+      <!-- DASHBOARD SECTION (Default View) -->
+      <div id="dashboardSection" class="section-content active-section">
+        <div class="blank-box-container">
+          <!-- Main Blank Box -->
+          <div class="blank-box">
+            <div class="blank-content">
+
+            </div>
+    </div>
+  </div>
+
+<script>
+// Simple section navigation
+function showSection(sectionId) {
+  // Hide all sections
+  document.querySelectorAll('.section-content').forEach(section => {
+    section.classList.remove('active-section');
+  });
+  
+  // Remove active class from all menu items
+  document.querySelectorAll('.dashboard-menu a').forEach(item => {
+    item.classList.remove('active');
+  });
+  
+  // Show selected section
+  const section = document.getElementById(sectionId + 'Section');
+  if (section) {
+    section.classList.add('active-section');
+  }
+  
+  // Add active class to clicked menu item
+  if (event && event.target) {
+    event.target.classList.add('active');
+  }
+}
+
+// Initialize dashboard on load
+document.addEventListener('DOMContentLoaded', () => {
+  // Set dashboard as active
+  showSection('dashboard');
+  
+  // Initialize search function
+  window.debounceSearch = function(query) {
+    console.log('Searching for:', query);
+    // Implement search functionality here
+  };
+});
+
+// Logout handler
+function handleLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    window.location.href = '/logout';
+  }
+}
+</script>
+</body>
+</html>
