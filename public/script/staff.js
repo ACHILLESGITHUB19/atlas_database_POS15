@@ -292,7 +292,8 @@ function renderOrder() {
       </li>`;
   });
 
-  const vatAmount = vatableAmount * 0.10;
+  // UPDATED: Calculate VAT at 12%
+  const vatAmount = vatableAmount * 0.12;
   const total = subtotal + vatAmount;
 
   try {
@@ -301,7 +302,7 @@ function renderOrder() {
     }
     
     if (taxEl) {
-      taxEl.textContent = `₱${vatAmount.toFixed(2)}`;
+      taxEl.textContent = `₱${vatAmount.toFixed(2)} (12% VAT)`;
     }
     
     if (totalEl) {
@@ -491,7 +492,6 @@ function updateInputPaymentField() {
   }
 }
 
-
 function calculateChange() {
   const inputPayment = document.getElementById('inputPayment');
   const changeSection = document.getElementById('changeSection');
@@ -511,7 +511,6 @@ function calculateChange() {
     changeSection.style.display = 'none';
   }
 }
-
 
 // ===========================
 // PAYMENT PROCESSING
@@ -558,7 +557,7 @@ function Payment() {
     }
   }
   
-  // Calculate totals
+  // Calculate totals with 12% VAT
   let subtotal = 0;
   let vatableAmount = 0;
   
@@ -577,7 +576,8 @@ function Payment() {
       return;
     }
     
-    const vatAmount = parseFloat((vatableAmount * 0.10).toFixed(2));
+    // UPDATED: Calculate VAT at 12%
+    const vatAmount = parseFloat((vatableAmount * 0.12).toFixed(2));
     const total = parseFloat((subtotal + vatAmount).toFixed(2));
     
     console.log('Calculated amounts:', { subtotal, vatableAmount, vatAmount, total });
@@ -690,6 +690,15 @@ function completePayment(paymentMethod, total, paid, change, tableNumber) {
   // Generate order number
   const orderNumber = 'ORD' + Date.now().toString().slice(-6);
   
+  // Calculate subtotal and VAT for receipt
+  const subtotal = parseFloat(currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2));
+  
+  // UPDATED: Calculate VAT at 12% for receipt
+  const vatableAmount = currentOrder
+    .filter(item => item.vatable === true || item.vatable === undefined)
+    .reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const vatAmount = parseFloat((vatableAmount * 0.12).toFixed(2));
+  
   // Prepare order data for receipt
   const orderData = {
     orderNumber: orderNumber,
@@ -697,11 +706,8 @@ function completePayment(paymentMethod, total, paid, change, tableNumber) {
     tableNumber: tableNumber,
     paymentMethod: paymentMethod,
     items: [...currentOrder],
-    subtotal: parseFloat(currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)),
-    vatAmount: parseFloat((currentOrder
-      .filter(item => item.vatable === true || item.vatable === undefined)
-      .reduce((sum, item) => sum + (item.price * item.quantity), 0) * 0.10)
-      .toFixed(2)),
+    subtotal: subtotal,
+    vatAmount: vatAmount,
     total: total,
     amountPaid: paid,
     change: change,
@@ -768,7 +774,9 @@ function processPayment(paymentMethod, total, amountPaid, change) {
   const subtotal = currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const vatableAmount = currentOrder.filter(item => item.vatable)
     .reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const vatAmount = vatableAmount * 0.10;
+  
+  // UPDATED: Calculate VAT at 12%
+  const vatAmount = vatableAmount * 0.12;
   
   const orderData = {
     items: currentOrder.map(item => ({
@@ -1156,8 +1164,9 @@ function printReceipt(orderData) {
             <span>Subtotal:</span>
             <span>₱${orderData.subtotal?.toFixed(2) || '0.00'}</span>
           </div>
+          <!-- UPDATED: Show 12% VAT -->
           <div class="summary-row">
-            <span>VAT (10%):</span>
+            <span>VAT (12%):</span>
             <span>₱${orderData.vatAmount?.toFixed(2) || '0.00'}</span>
           </div>
           <div class="summary-row total-row">
@@ -1260,95 +1269,4 @@ function calculateChangeBreakdown(change) {
   return breakdown;
 }
 
-function saveOrderToDashboard(orderRecord) {
-  try {
-    const existingOrders = JSON.parse(localStorage.getItem('POINTOFSALE') || '[]');
-    existingOrders.unshift(orderRecord);
-    const limitedOrders = existingOrders.slice(0, 100);
-    localStorage.setItem('POINTOFSALE', JSON.stringify(limitedOrders));
-    
-    console.log('Order saved to dashboard:', orderRecord);
-    
-  } catch (error) {
-    console.error('Error saving order to dashboard:', error);
-  }
-}
-
-// ===========================
-// INITIALIZATION
-// ===========================
-
-document.addEventListener("DOMContentLoaded", () => {
-  // Initialize menu
-  renderMenu();
-  renderOrder();
-  
-  // Set up category buttons
-  document.querySelectorAll('.category-btn').forEach(button => {
-    button.addEventListener('click', () => {
-      const category = button.getAttribute('data-category');
-      currentCategory = category;
-      
-      const searchInput = document.querySelector('.search');
-      if (searchInput) {
-        searchInput.value = '';
-      }
-      
-      renderMenu();
-      
-      document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
-      button.classList.add('active');
-    });
-  });
-  
-  // Set up order type buttons
-  const dineInBtn = document.querySelector('.dineinandtakeout-btn:nth-child(1)');
-  const takeoutBtn = document.querySelector('.dineinandtakeout-btn:nth-child(2)');
-  
-  if (dineInBtn) {
-    dineInBtn.addEventListener('click', setDineIn);
-  }
-  
-  if (takeoutBtn) {
-    takeoutBtn.addEventListener('click', setTakeout);
-  }
-  
-  // Set default table value for Take Out
-  const tableInput = document.getElementById('tableNumber');
-  if (tableInput) {
-    tableInput.addEventListener('change', function() {
-      if (this.value.toLowerCase() === 'takeout' || this.value === '') {
-        setTakeout();
-      } else if (orderType === 'Take Out') {
-        setDineIn();
-      }
-    });
-  }
-  
-  // Initialize displays
-  resetOrderTypeDisplay();
-  
-  // Find and log order type display element for debugging
-  const orderTypeDisplay = document.getElementById("orderTypeDisplay") || 
-                           document.getElementById("orderType") ||
-                           document.querySelector(".order-type-display");
-  
-  if (orderTypeDisplay) {
-    console.log('Order type display element found:', orderTypeDisplay);
-    console.log('Current text:', orderTypeDisplay.textContent);
-  } else {
-    console.error('No order type display element found! Check your HTML');
-  }
-  
-  console.log('POS System initialized successfully');
-});
-
-// Update the handleSuccessfulPayment function to reset display
-function handleSuccessfulPayment(orderData) {
-  // ... existing code ...
-  
-  // After payment success, reset order type display
-  setTimeout(() => {
-    resetOrderTypeDisplay();
-  }, 100);
-}
+function
